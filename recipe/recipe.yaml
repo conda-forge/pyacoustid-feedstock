@@ -1,45 +1,50 @@
-{% set name = "pyacoustid" %}
-{% set version = "1.3.1" %}
+schema_version: 1
+
+context:
+  name: pyacoustid
+  version: "1.3.1"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: ${{ name|lower }}
+  version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/pyacoustid-{{ version }}.tar.gz
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/pyacoustid-${{ version }}.tar.gz
   sha256: bb0ecae40109c0aa80f709e33c66c83ec36b2fd84658f9fad056a34538f79e8a
 
 build:
+  number: 1
   noarch: python
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
-  number: 0
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   host:
-    - python {{ python_min }}
+    - python ${{ python_min }}.*
     - pip
     - poetry-core
   run:
-    - python >={{ python_min }}
+    - python >=${{ python_min }}
     - audioread
     - requests
 
-test:
-  imports:
-    - acoustid
-  commands:
-    - pip check
-  requires:
-    - pip
-    - python {{ python_min }}
+tests:
+  - python:
+      imports:
+        - acoustid
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
 
 about:
-  home: https://github.com/sampsyo/pyacoustid
   summary: bindings for Chromaprint acoustic fingerprinting and the Acoustid API
   license: MIT
   license_file: LICENSE
   description: |
     `Chromaprint` and its associated `Acoustid` Web service make up a high-quality, open-source acoustic fingerprinting system. This package provides Python bindings for both the fingerprinting algorithm library, which is written in C but portable, and the Web service, which provides fingerprint lookups.
+
+
+  homepage: https://github.com/sampsyo/pyacoustid
 
 extra:
   recipe-maintainers:
